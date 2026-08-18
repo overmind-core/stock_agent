@@ -1,4 +1,4 @@
-"""Yahoo Finance tools. Each call is an Overmind ``tool_call`` span."""
+"""Yahoo Finance tools, traced with Overmind."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 
 import yfinance as yf
 
-import overmind
+from overmind_shim import tool
 
 _NEWS_CAP = 5
 _HISTORY_CAP = 10
@@ -67,7 +67,7 @@ def _change_pct(last: float | None, prev: float | None) -> float | None:
     return round((last - prev) / prev * 100, 2)
 
 
-@overmind.tool()
+@tool()
 def get_price(ticker: str) -> dict[str, Any]:
     """Last price, previous close, and session change for a Yahoo ticker."""
     symbol = _ticker(ticker)
@@ -87,7 +87,7 @@ def get_price(ticker: str) -> dict[str, Any]:
     }
 
 
-@overmind.tool()
+@tool()
 def get_news(ticker: str, limit: int = 5) -> dict[str, Any]:
     """Recent Yahoo Finance headlines for a ticker."""
     symbol = _ticker(ticker)
@@ -96,7 +96,7 @@ def get_news(ticker: str, limit: int = 5) -> dict[str, Any]:
     return {"ticker": symbol, "headlines": items[:cap]}
 
 
-@overmind.tool()
+@tool()
 def get_fundamentals(ticker: str) -> dict[str, Any]:
     """Market cap, PE, 52-week range, dividend yield, sector."""
     symbol = _ticker(ticker)
@@ -118,7 +118,7 @@ def get_fundamentals(ticker: str) -> dict[str, Any]:
     }
 
 
-@overmind.tool()
+@tool()
 def get_history(ticker: str, period: str = "1mo") -> dict[str, Any]:
     """OHLC history. period is a Yahoo range such as 5d, 1mo, 3mo, 1y."""
     symbol = _ticker(ticker)
@@ -142,7 +142,7 @@ def get_history(ticker: str, period: str = "1mo") -> dict[str, Any]:
     return {"ticker": symbol, "period": span, "bars": rows}
 
 
-@overmind.tool()
+@tool()
 def search_ticker(query: str) -> dict[str, Any]:
     """Resolve a company name or fragment to Yahoo tickers."""
     q = (query or "").strip()
